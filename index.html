@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mã hóa & Giải mã chuỗi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .container {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid #e0e0e0;
+      padding: 2rem;
+      width: 100%;
+      max-width: 680px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+      color: #1a1a1a;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+    .tab {
+      padding: 8px 20px;
+      border: 1px solid #d0d0d0;
+      border-radius: 8px;
+      background: transparent;
+      color: #666;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 400;
+      transition: all .15s;
+    }
+    .tab.active {
+      background: #f0f0f0;
+      color: #1a1a1a;
+      font-weight: 500;
+      border-color: #aaa;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    label {
+      font-size: 13px;
+      color: #666;
+      display: block;
+      margin-bottom: 6px;
+    }
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      background: #fafafa;
+      color: #1a1a1a;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      resize: vertical;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+    textarea:focus { outline: none; border-color: #999; }
+    .row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .field { display: flex; flex-direction: column; }
+    select, input[type=text] {
+      padding: 8px 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      background: #fafafa;
+      color: #1a1a1a;
+      font-size: 13px;
+    }
+    select:focus, input[type=text]:focus { outline: none; border-color: #999; }
+    input[type=text] { width: 170px; }
+    input.wide { width: 280px; }
+    .btn {
+      padding: 9px 20px;
+      border: 1px solid #d0d0d0;
+      border-radius: 8px;
+      background: transparent;
+      color: #1a1a1a;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .btn:hover { background: #f0f0f0; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: #1a1a1a;
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn-primary:hover { opacity: .82; background: #1a1a1a; }
+    .result-box {
+      margin-top: 1rem;
+      padding: 12px;
+      background: #f7f7f7;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      position: relative;
+    }
+    .result-label {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 6px;
+    }
+    .result-text {
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: #1a1a1a;
+      word-break: break-all;
+      line-height: 1.6;
+      padding-right: 80px;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 12px;
+      font-size: 12px;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      background: #fff;
+      color: #555;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: #1a1a1a; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      background: #e8f0fe;
+      color: #1a56db;
+      margin-left: 6px;
+    }
+    .sep {
+      border: none;
+      border-top: 1px solid #eee;
+      margin: 1.25rem 0;
+    }
+    .tip {
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+      line-height: 1.5;
+      min-height: 18px;
+    }
+    .error-box {
+      margin-top: 1rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 13px;
+      display: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body { background: #111; color: #eee; }
+      .container { background: #1c1c1c; border-color: #333; }
+      h1 { color: #eee; }
+      .tab { border-color: #444; color: #999; }
+      .tab.active { background: #2a2a2a; color: #eee; border-color: #666; }
+      textarea, select, input[type=text] { background: #252525; border-color: #3a3a3a; color: #eee; }
+      .result-box { background: #252525; border-color: #3a3a3a; }
+      .result-text { color: #eee; }
+      .copy-btn { background: #1c1c1c; border-color: #444; color: #aaa; }
+      .sep { border-color: #333; }
+      .btn { border-color: #444; color: #eee; }
+      .btn:hover { background: #2a2a2a; }
+      .btn-primary { background: #eee; color: #111; }
+      .btn-primary:hover { opacity: .85; background: #eee; }
+      .error-box { background: #2d1a1a; color: #f87171; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Mã hóa & Giải mã chuỗi</h1>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('encode')">Mã hóa</button>
+    <button class="tab" onclick="switchTab('decode')">Giải mã</button>
+  </div>
+
+  <!-- ===== MÃ HÓA ===== -->
+  <div class="panel active" id="panel-encode">
+    <label>Chuỗi cần mã hóa (URL video, link, text...)</label>
+    <textarea id="enc-input" rows="3" placeholder="https://example.com/video.mp4"></textarea>
+
+    <div class="row">
+      <div class="field">
+        <label>Kiểu mã hóa</label>
+        <select id="enc-method" onchange="updateEncHint()">
+          <option value="base64">Base64</option>
+          <option value="hex">Hex (thập lục phân)</option>
+          <option value="unicode">Unicode escape</option>
+          <option value="xor">XOR + key bí mật</option>
+          <option value="reverse_b64">Đảo ngược + Base64</option>
+          <option value="custom">Ký tự tùy chỉnh</option>
+        </select>
+      </div>
+      <div class="field" id="key-wrap" style="display:none;">
+        <label>Key bí mật</label>
+        <input type="text" id="enc-key" value="mykey123" placeholder="Nhập key...">
+      </div>
+      <div class="field" id="charset-wrap" style="display:none;">
+        <label>Bộ ký tự thay thế (64 ký tự)</label>
+        <input type="text" id="enc-charset" class="wide" value="!@#$%^&*()_+-=[]{}|;:,./<>?~`abcdefghijklmnopqrstuvwxyz0123456789" placeholder="Nhập 64 ký tự bất kỳ...">
+      </div>
+    </div>
+    <div class="tip" id="enc-hint"></div>
+    <hr class="sep">
+    <button class="btn btn-primary" onclick="doEncode()">Mã hóa ngay</button>
+
+    <div class="result-box" id="enc-result" style="display:none;">
+      <div class="result-label">Kết quả mã hóa <span class="badge" id="enc-method-badge"></span></div>
+      <div class="result-text" id="enc-out"></div>
+      <button class="copy-btn" onclick="copyText('enc-out', this)">Sao chép</button>
+    </div>
+  </div>
+
+  <!-- ===== GIẢI MÃ ===== -->
+  <div class="panel" id="panel-decode">
+    <label>Chuỗi đã mã hóa — dán vào đây</label>
+    <textarea id="dec-input" rows="3" placeholder="Dán chuỗi mã hóa vào đây..."></textarea>
+
+    <div class="row">
+      <div class="field">
+        <label>Kiểu giải mã</label>
+        <select id="dec-method" onchange="updateDecHint()">
+          <option value="base64">Base64</option>
+          <option value="hex">Hex</option>
+          <option value="unicode">Unicode escape</option>
+          <option value="xor">XOR + key bí mật</option>
+          <option value="reverse_b64">Đảo ngược + Base64</option>
+          <option value="custom">Ký tự tùy chỉnh</option>
+        </select>
+      </div>
+      <div class="field" id="dec-key-wrap" style="display:none;">
+        <label>Key bí mật</label>
+        <input type="text" id="dec-key" value="mykey123" placeholder="Nhập key...">
+      </div>
+      <div class="field" id="dec-charset-wrap" style="display:none;">
+        <label>Bộ ký tự đã dùng khi mã hóa</label>
+        <input type="text" id="dec-charset" class="wide" value="!@#$%^&*()_+-=[]{}|;:,./<>?~`abcdefghijklmnopqrstuvwxyz0123456789">
+      </div>
+    </div>
+    <div class="tip" id="dec-hint"></div>
+    <hr class="sep">
+    <button class="btn btn-primary" onclick="doDecode()">Giải mã ngay</button>
+
+    <div class="result-box" id="dec-result" style="display:none;">
+      <div class="result-label">Kết quả giải mã</div>
+      <div class="result-text" id="dec-out"></div>
+      <button class="copy-btn" onclick="copyText('dec-out', this)">Sao chép</button>
+    </div>
+    <div class="error-box" id="dec-error"></div>
+  </div>
+</div>
+
+<script>
+  const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+  function switchTab(t) {
+    document.querySelectorAll('.tab').forEach((b, i) =>
+      b.classList.toggle('active', (i === 0 && t === 'encode') || (i === 1 && t === 'decode'))
+    );
+    document.querySelectorAll('.panel').forEach((p, i) =>
+      p.classList.toggle('active', (i === 0 && t === 'encode') || (i === 1 && t === 'decode'))
+    );
+  }
+
+  function updateEncHint() {
+    const m = document.getElementById('enc-method').value;
+    document.getElementById('key-wrap').style.display = m === 'xor' ? 'block' : 'none';
+    document.getElementById('charset-wrap').style.display = m === 'custom' ? 'block' : 'none';
+    const hints = {
+      base64:      'Chuyển thành chuỗi Base64 — trông như "SGVsbG8="',
+      hex:         'Chuyển thành số hex — trông như "48656c6c6f"',
+      unicode:     'Mỗi ký tự → \\uXXXX — trông như "\\u0068\\u0074\\u0074..."',
+      xor:         'XOR từng byte với key — cần đúng key để giải mã',
+      reverse_b64: 'Đảo ngược chuỗi rồi Base64 — thêm một lớp bí ẩn',
+      custom:      'Thay bảng Base64 gốc bằng 64 ký tự của bạn — ai không có bảng này sẽ không giải được'
+    };
+    document.getElementById('enc-hint').textContent = hints[m] || '';
+  }
+
+  function updateDecHint() {
+    const m = document.getElementById('dec-method').value;
+    document.getElementById('dec-key-wrap').style.display = m === 'xor' ? 'block' : 'none';
+    document.getElementById('dec-charset-wrap').style.display = m === 'custom' ? 'block' : 'none';
+  }
+
+  function encodeStr(str, method, key, charset) {
+    if (method === 'base64') {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+    if (method === 'hex') {
+      return Array.from(new TextEncoder().encode(str))
+        .map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    if (method === 'unicode') {
+      return Array.from(str)
+        .map(c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')).join('');
+    }
+    if (method === 'reverse_b64') {
+      return btoa(unescape(encodeURIComponent(str.split('').reverse().join(''))));
+    }
+    if (method === 'xor') {
+      const enc = new TextEncoder();
+      const bytes = enc.encode(str);
+      const keyBytes = enc.encode(key || 'key');
+      const xored = bytes.map((b, i) => b ^ keyBytes[i % keyBytes.length]);
+      return btoa(String.fromCharCode(...xored));
+    }
+    if (method === 'custom') {
+      const cs = (charset || '').slice(0, 64);
+      if (cs.length < 64) throw new Error('Cần đúng 64 ký tự (hiện có ' + cs.length + ')');
+      const b64 = btoa(unescape(encodeURIComponent(str)));
+      return b64.split('').map(c => {
+        const idx = B64_CHARS.indexOf(c);
+        return idx >= 0 ? cs[idx] : c;
+      }).join('');
+    }
+  }
+
+  function decodeStr(str, method, key, charset) {
+    if (method === 'base64') {
+      return decodeURIComponent(escape(atob(str)));
+    }
+    if (method === 'hex') {
+      const bytes = str.match(/.{1,2}/g).map(h => parseInt(h, 16));
+      return new TextDecoder().decode(new Uint8Array(bytes));
+    }
+    if (method === 'unicode') {
+      return str.replace(/\\u([0-9a-fA-F]{4})/g, (_, c) => String.fromCharCode(parseInt(c, 16)));
+    }
+    if (method === 'reverse_b64') {
+      const rev = decodeURIComponent(escape(atob(str)));
+      return rev.split('').reverse().join('');
+    }
+    if (method === 'xor') {
+      const enc = new TextEncoder();
+      const keyBytes = enc.encode(key || 'key');
+      const raw = atob(str);
+      const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+      const xored = bytes.map((b, i) => b ^ keyBytes[i % keyBytes.length]);
+      return new TextDecoder().decode(xored);
+    }
+    if (method === 'custom') {
+      const cs = (charset || '').slice(0, 64);
+      if (cs.length < 64) throw new Error('Cần đúng 64 ký tự');
+      const restored = str.split('').map(c => {
+        const idx = cs.indexOf(c);
+        return idx >= 0 ? B64_CHARS[idx] : c;
+      }).join('');
+      return decodeURIComponent(escape(atob(restored)));
+    }
+  }
+
+  function doEncode() {
+    const inp = document.getElementById('enc-input').value.trim();
+    if (!inp) return;
+    const method = document.getElementById('enc-method').value;
+    const key = document.getElementById('enc-key').value;
+    const charset = document.getElementById('enc-charset').value;
+    try {
+      const out = encodeStr(inp, method, key, charset);
+      document.getElementById('enc-out').textContent = out;
+      document.getElementById('enc-method-badge').textContent = method;
+      document.getElementById('enc-result').style.display = 'block';
+    } catch (e) {
+      alert('Lỗi: ' + e.message);
+    }
+  }
+
+  function doDecode() {
+    const inp = document.getElementById('dec-input').value.trim();
+    if (!inp) return;
+    const method = document.getElementById('dec-method').value;
+    const key = document.getElementById('dec-key').value;
+    const charset = document.getElementById('dec-charset').value;
+    const res = document.getElementById('dec-result');
+    const err = document.getElementById('dec-error');
+    try {
+      const out = decodeStr(inp, method, key, charset);
+      document.getElementById('dec-out').textContent = out;
+      res.style.display = 'block';
+      err.style.display = 'none';
+    } catch (e) {
+      res.style.display = 'none';
+      err.style.display = 'block';
+      err.textContent = 'Không giải được: ' + e.message + '. Kiểm tra lại kiểu mã hóa và key.';
+    }
+  }
+
+  function copyText(id, btn) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Đã chép!';
+      setTimeout(() => btn.textContent = 'Sao chép', 1500);
+    });
+  }
+
+  updateEncHint();
+</script>
+</body>
+</html>
